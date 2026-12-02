@@ -1,7 +1,7 @@
 # alerting
 
-Checks our solar forecasts against observations and fails when something looks wrong.
-It is made to run in Airflow, where a failed run sends a Slack message.
+Checks our solar forecasts against observations and posts to Slack when something looks wrong.
+It is made to run in Airflow.
 
 ## What it checks
 
@@ -31,7 +31,13 @@ FAIL zigzag: changes of direction: 14 (limit 1), in the next 8 hours of the fore
 1 of 3 checks failed
 ```
 
-The exit code is 0 when every check passes and 1 when any check fails.
+When `SLACK_WEBHOOK_URL` is set, it also posts one Slack message listing the failed checks. It
+posts nothing when every check passes.
+
+The exit code is 0 when the run worked, even if checks failed, because those were reported. It is
+1 when the run itself failed: bad settings, the data platform could not be read, or the Slack post
+failed. In Airflow, a failed task then sends the usual Slack message, so a broken app is still
+noticed.
 
 ## Settings
 
@@ -52,6 +58,7 @@ All settings are environment variables.
 | `ZIGZAG_HOURS` | `8` | How much of the newest forecast the zigzag check looks at |
 | `ZIGZAG_MIN_STEP_PCT` | `2` | Moves of this size or less are ignored, as % of capacity |
 | `ZIGZAG_MAX_TURNS` | `1` | Changes of direction allowed |
+| `SLACK_WEBHOOK_URL` | empty | Slack incoming webhook for failed checks. Empty means the results are only logged |
 | `HISTORY_DAYS` | `90` | Days of history that `calc-limits` uses |
 
 ## Choose the error limit
@@ -87,10 +94,10 @@ src/alerting/
   models.py      plain data types
   ports.py       interfaces for reading data and sending results
   checks/        the checks
-  adapters/      data platform client, log notifier
+  adapters/      data platform client, log and Slack notifiers
 ```
 
-`main.py` wires the real data platform and the log notifier into `run`. Tests pass in fakes.
+`main.py` wires the real data platform and the notifiers into `run`. Tests pass in fakes.
 
 To add a check, write an async function that takes the data source, the settings and the
 current time, pulls the data it needs, and returns a list of results. Then add it to `CHECKS` in

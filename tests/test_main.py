@@ -22,9 +22,9 @@ class FakeNotifier:
 
 
 def run_all(source: FakeSource) -> list[CheckResult]:
-    notifier = FakeNotifier()
-    results = asyncio.run(run(source, notifier, settings(), NOW))
-    assert notifier.sent == results
+    notifiers = [FakeNotifier(), FakeNotifier()]
+    results = asyncio.run(run(source, notifiers, settings(), NOW))
+    assert all(notifier.sent == results for notifier in notifiers)
     return results
 
 
