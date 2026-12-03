@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 TIMEOUT_SECS = 10
 
 
-def escape(text: str) -> str:
+def _escape(text: str) -> str:
     """Escape the characters Slack treats as control characters."""
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -23,8 +23,8 @@ def slack_message(title: str, results: Sequence[CheckResult]) -> str | None:
     failed = [result for result in results if not result.passed]
     if not failed:
         return None
-    lines = [f":warning: *{escape(title)}*: {len(failed)} of {len(results)} checks failed"]
-    lines += [f"• *{escape(result.name)}*: {escape(result.message)}" for result in failed]
+    lines = [f":warning: *{_escape(title)}*: {len(failed)} of {len(results)} checks failed"]
+    lines += [f"• *{_escape(result.name)}*: {_escape(result.message)}" for result in failed]
     return "\n".join(lines)
 
 
