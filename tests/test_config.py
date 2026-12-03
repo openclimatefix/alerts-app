@@ -1,6 +1,11 @@
 import pytest
 
-from alerting.config import load_check_settings, load_data_platform_settings, load_limits_settings
+from alerting.config import (
+    load_check_settings,
+    load_data_platform_settings,
+    load_limits_settings,
+    load_slack_webhook_url,
+)
 
 
 def test_defaults() -> None:
@@ -54,3 +59,13 @@ def test_hours_must_be_above_zero(name: str) -> None:
 def test_history_days_must_be_above_zero() -> None:
     with pytest.raises(ValueError, match="HISTORY_DAYS"):
         load_limits_settings({"HISTORY_DAYS": "-1"})
+
+
+def test_slack_webhook_url_is_optional() -> None:
+    assert load_slack_webhook_url({}) == ""
+    assert load_slack_webhook_url({"SLACK_WEBHOOK_URL": " https://x "}) == "https://x"
+
+
+def test_slack_webhook_url_must_be_https() -> None:
+    with pytest.raises(ValueError, match="SLACK_WEBHOOK_URL"):
+        load_slack_webhook_url({"SLACK_WEBHOOK_URL": "http://x"})

@@ -85,6 +85,15 @@ def load_check_settings(env: Mapping[str, str] = os.environ) -> CheckSettings:
     )
 
 
+def load_slack_webhook_url(env: Mapping[str, str] = os.environ) -> str:
+    """Read the Slack webhook URL. Empty means the results are only logged."""
+    url = env.get("SLACK_WEBHOOK_URL", "").strip()
+    # The URL is a secret, so it is not part of the error
+    if url and not url.startswith("https://"):
+        raise ValueError("SLACK_WEBHOOK_URL must start with https://")
+    return url
+
+
 def load_limits_settings(env: Mapping[str, str] = os.environ) -> LimitsSettings:
     """Read the calc-limits settings, with a default for everything."""
     return LimitsSettings(
