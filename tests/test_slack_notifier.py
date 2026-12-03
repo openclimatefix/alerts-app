@@ -46,6 +46,14 @@ def test_message_lists_only_failed_checks() -> None:
     )
 
 
+def test_message_escapes_slack_control_characters() -> None:
+    failed = CheckResult("a<b", False, "error > 10% & capacity <= 0")
+    assert slack_message("GB & NL", [failed]) == (
+        ":warning: *GB &amp; NL*: 1 of 1 checks failed\n"
+        "• *a&lt;b*: error &gt; 10% &amp; capacity &lt;= 0"
+    )
+
+
 def test_no_message_when_every_check_passed() -> None:
     assert slack_message("GB solar", [PASSED]) is None
 

@@ -33,7 +33,7 @@ def test_good_forecast_passes_every_check() -> None:
     results = run_all(source)
     assert [r.name for r in results] == ["big_error_60min", "big_error_120min", "zigzag"]
     assert all(r.passed for r in results)
-    assert [horizon for horizon, _, _ in source.requests] == [60, 120, 0]
+    assert sorted(horizon for horizon, _, _ in source.requests) == [0, 60, 120]
 
 
 def test_big_error_fails() -> None:

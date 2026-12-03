@@ -26,7 +26,8 @@ async def run(
     source: DataSource, notifiers: Sequence[Notifier], settings: CheckSettings, now: datetime
 ) -> list[CheckResult]:
     """Apply every check and send the results to each notifier."""
-    results = [result for check in CHECKS for result in await check(source, settings, now)]
+    per_check = await asyncio.gather(*(check(source, settings, now) for check in CHECKS))
+    results = [result for check_results in per_check for result in check_results]
     for notifier in notifiers:
         await notifier.notify(results)
     return results
