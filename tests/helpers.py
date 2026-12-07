@@ -44,10 +44,14 @@ class FakeSource:
         self.requests: list[tuple[int, datetime, datetime]] = []
 
     async def get_forecast(
-        self, horizon_mins: int, start: datetime, end: datetime
+        self, horizon_mins: int, start: datetime, end: datetime, made_before: datetime | None = None
     ) -> list[Forecast]:
         self.requests.append((horizon_mins, start, end))
-        return [f for f in self.forecast.get(horizon_mins, []) if start <= f.time <= end]
+        found: dict[datetime, Forecast] = {}
+        for f in sorted(self.forecast.get(horizon_mins, []), key=lambda f: f.made_at):
+            if start <= f.time <= end and (made_before is None or f.made_at < made_before):
+                found[f.time] = f
+        return [found[time] for time in sorted(found)]
 
     async def get_observations(self, start: datetime, end: datetime) -> list[Observation]:
         return [o for o in self.observed if start <= o.time <= end]

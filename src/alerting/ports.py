@@ -11,9 +11,12 @@ class DataSource(Protocol):
     """Where forecasts and observations come from."""
 
     async def get_forecast(
-        self, horizon_mins: int, start: datetime, end: datetime
+        self, horizon_mins: int, start: datetime, end: datetime, made_before: datetime | None = None
     ) -> list[Forecast]:
-        """Forecast for each time in the window, made at least horizon_mins ahead."""
+        """Forecast for each time in the window, made at least horizon_mins ahead.
+
+        With made_before, forecasts made at or after that time are left out.
+        """
         ...
 
     async def get_observations(self, start: datetime, end: datetime) -> list[Observation]:

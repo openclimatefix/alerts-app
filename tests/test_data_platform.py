@@ -117,6 +117,16 @@ def test_forecast_is_in_mw() -> None:
     assert request.forecaster.forecaster_version == ""
 
 
+def test_made_before_sets_the_pivot() -> None:
+    server = FakeDataPlatform()
+    end = START + timedelta(hours=24)
+    call(server, lambda client: platform(client).get_forecast(0, START, end, made_before=START))
+
+    [request] = server.requests
+    assert isinstance(request, dp.GetForecastAsTimeseriesRequest)
+    assert request.pivot_timestamp_utc == START - timedelta(seconds=1)
+
+
 def test_long_forecast_window_uses_several_requests() -> None:
     server = FakeDataPlatform()
     end = START + timedelta(days=70)

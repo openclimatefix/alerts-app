@@ -51,7 +51,7 @@ class DataPlatform:
     observer_name: str
 
     async def get_forecast(
-        self, horizon_mins: int, start: datetime, end: datetime
+        self, horizon_mins: int, start: datetime, end: datetime, made_before: datetime | None = None
     ) -> list[Forecast]:
         """Forecast in MW for each time in the window, made at least horizon_mins ahead."""
         forecasts: dict[datetime, Forecast] = {}
@@ -65,6 +65,8 @@ class DataPlatform:
                         start_timestamp_utc=chunk_start, end_timestamp_utc=chunk_end
                     ),
                     forecaster=self.forecaster,
+                    # The pivot may include forecasts made at that exact time
+                    pivot_timestamp_utc=made_before - timedelta(seconds=1) if made_before else None,
                 )
             )
             for v in response.values:

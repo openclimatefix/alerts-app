@@ -28,6 +28,8 @@ class CheckSettings:
     zigzag_hours: float
     zigzag_min_step_pct: float
     zigzag_max_turns: int
+    revision_hours: float
+    revision_limit_pct: float
 
 
 @dataclass(frozen=True)
@@ -82,6 +84,8 @@ def load_check_settings(env: Mapping[str, str] = os.environ) -> CheckSettings:
         zigzag_hours=_above_zero("ZIGZAG_HOURS", float(env.get("ZIGZAG_HOURS", "8"))),
         zigzag_min_step_pct=float(env.get("ZIGZAG_MIN_STEP_PCT", "2")),
         zigzag_max_turns=int(env.get("ZIGZAG_MAX_TURNS", "1")),
+        revision_hours=_above_zero("REVISION_HOURS", float(env.get("REVISION_HOURS", "24"))),
+        revision_limit_pct=float(env.get("REVISION_LIMIT_PCT", "5")),
     )
 
 
