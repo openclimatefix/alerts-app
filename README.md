@@ -9,6 +9,7 @@ It is made to run in Airflow.
 | --- | --- |
 | `big_error_<horizon>min` | The biggest error in the time window is above `ERROR_LIMIT_PCT`. There is one check per horizon. |
 | `zigzag` | The newest forecast changes direction more than `ZIGZAG_MAX_TURNS` times in the next `ZIGZAG_HOURS` hours. |
+| `revision` | For some time in the next `REVISION_HOURS` hours, the newest forecast differs from the forecast made before it by more than `REVISION_LIMIT_PCT`. |
 
 A check also fails when its data is missing.
 
@@ -58,6 +59,8 @@ All settings are environment variables.
 | `ZIGZAG_HOURS` | `8` | How much of the newest forecast the zigzag check looks at |
 | `ZIGZAG_MIN_STEP_PCT` | `2` | Moves of this size or less are ignored, as % of capacity |
 | `ZIGZAG_MAX_TURNS` | `1` | Changes of direction allowed |
+| `REVISION_HOURS` | `24` | How much of the newest forecast the revision check looks at |
+| `REVISION_LIMIT_PCT` | `5` | Biggest change allowed between two forecasts, as % of capacity |
 | `SLACK_WEBHOOK_URL` | empty | Slack incoming webhook for failed checks. Empty means the results are only logged |
 | `HISTORY_DAYS` | `90` | Days of history that `calc-limits` uses |
 
